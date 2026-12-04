@@ -1,0 +1,43 @@
+name: Build LUX APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          mkdir extracted
+          unzip -q LUX_Android_Starter_CloudBuild.zip -d extracted
+          echo "PROJECT_DIR=extracted/LUX_Android_Starter" >> $GITHUB_ENV
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle :app:assembleDebug
+        working-directory: extracted/LUX_Android_Starter
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LUX-debug-apk
+          path: extracted/LUX_Android_Starter/app/build/outputs/apk/debug/*.apk
